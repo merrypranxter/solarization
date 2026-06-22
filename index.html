@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>solarization — sabattier effect</title>
+  <style>
+    :root {
+      --ink: #0a0a0a;
+      --silver: #c0c0c0;
+      --safety-red: #ff2e2e;
+      --panel-bg: rgba(10, 10, 10, 0.86);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--silver);
+      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    }
+    canvas { display: block; }
+
+    #panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 300px;
+      max-height: 100vh;
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border-left: 1px solid #2a2a2a;
+      padding: 16px;
+      font-size: 12px;
+      backdrop-filter: blur(4px);
+    }
+    #panel h1 {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--safety-red);
+      margin: 0 0 4px;
+    }
+    #panel .tag {
+      color: #777;
+      margin: 0 0 16px;
+      font-size: 11px;
+    }
+    .group {
+      margin-bottom: 16px;
+      border-top: 1px solid #232323;
+      padding-top: 10px;
+    }
+    .group label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      color: #ddd;
+    }
+    .group label span.val { color: var(--safety-red); }
+    input[type="range"] { width: 100%; }
+    select, button, input[type="file"] {
+      width: 100%;
+      background: #141414;
+      color: var(--silver);
+      border: 1px solid #333;
+      padding: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    button:hover, select:hover { border-color: var(--safety-red); }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .presets button { margin-bottom: 0; }
+    #drop-hint {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      font-size: 11px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div id="drop-hint">drop an image, or paste one, to develop it</div>
+  <div id="panel">
+    <h1>solarization</h1>
+    <p class="tag">the darkroom accident, re-exposed</p>
+
+    <div class="group">
+      <label>preset</label>
+      <div class="presets">
+        <button data-preset="man_ray_classic">man ray classic</button>
+        <button data-preset="lee_miller_glow">lee miller glow</button>
+        <button data-preset="rgb_meltdown">rgb meltdown</button>
+        <button data-preset="lith_burn">lith burn</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <label>source</label>
+      <input type="file" id="file-input" accept="image/*">
+      <button id="webcam-btn">use webcam</button>
+    </div>
+
+    <div class="group">
+      <label>engine</label>
+      <select id="engine-select">
+        <option value="sabattier">sabattier (luminance)</option>
+        <option value="per-channel">per-channel (rgb)</option>
+        <option value="lith">lith</option>
+      </select>
+    </div>
+
+    <div class="group">
+      <label>threshold <span class="val" id="threshold-val"></span></label>
+      <input type="range" id="threshold" min="0" max="1" step="0.01" value="0.6">
+
+      <label>reversal strength <span class="val" id="strength-val"></span></label>
+      <input type="range" id="strength" min="0" max="1" step="0.01" value="0.85">
+
+      <label>t_r <span class="val" id="tr-val"></span></label>
+      <input type="range" id="t_r" min="0" max="1" step="0.01" value="0.5">
+      <label>t_g <span class="val" id="tg-val"></span></label>
+      <input type="range" id="t_g" min="0" max="1" step="0.01" value="0.6">
+      <label>t_b <span class="val" id="tb-val"></span></label>
+      <input type="range" id="t_b" min="0" max="1" step="0.01" value="0.7">
+    </div>
+
+    <div class="group">
+      <label>mackie lines <span class="val" id="mackie-val"></span></label>
+      <input type="range" id="mackie" min="0" max="1" step="0.01" value="0.3">
+    </div>
+
+    <div class="group">
+      <label>contrast <span class="val" id="contrast-val"></span></label>
+      <input type="range" id="contrast" min="0.5" max="3" step="0.01" value="1.0">
+
+      <label>warmth <span class="val" id="warmth-val"></span></label>
+      <input type="range" id="warmth" min="0" max="1" step="0.01" value="0.0">
+
+      <label>grain <span class="val" id="grain-val"></span></label>
+      <input type="range" id="grain" min="0" max="1" step="0.01" value="0.2">
+    </div>
+  </div>
+
+  <script src="src/js/main.js" type="module"></script>
+</body>
+</html>
