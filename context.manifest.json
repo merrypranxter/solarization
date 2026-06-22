@@ -1,0 +1,27 @@
+{
+  "name": "solarization",
+  "type": "FINISHER",
+  "title": "Solarization \u2014 Sabattier Effect",
+  "brief": "Partial tone reversal from re-exposing film mid-development. Highlights flip negative, Mackie lines glow at boundaries. Man Ray / Lee Miller darkroom aesthetic. Non-monotonic curve + sobel edge halos.",
+  "inputs": [
+    "u_source"
+  ],
+  "outputs": [
+    "stylized_image"
+  ],
+  "tags": [
+    "finisher",
+    "darkroom",
+    "tone_curve",
+    "surrealism",
+    "man_ray"
+  ],
+  "adjacency": [
+    "photogram",
+    "cross_processing",
+    "damage_aesthetics",
+    "symbolist_style"
+  ],
+  "status": "active",
+  "batch": "B"
+}

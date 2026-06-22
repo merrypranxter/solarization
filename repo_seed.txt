@@ -1,0 +1,92 @@
+# solarization
+
+> sabattier effect. partial tone reversal from re-exposing film mid-development. highlights flip negative, mackie lines glow at boundaries, the whole image goes metallic and surreal. man ray / lee miller.
+
+**Type:** FINISHER.
+
+## The Math
+
+tone-reversal curve: non-monotonic. `out = x` below threshold `t`. `out = 1.0 - (x - t) * scale` above `t`. the curve rises, peaks, then falls back. NOT a plain invert. that is the signature.
+
+per-channel mode: independent RGB thresholds `t_r`, `t_g`, `t_b`. each channel reverses at its own pace → neon false color. the channels fight each other.
+
+mackie lines: sobel-detected boundaries at tone transitions. `edge = abs(dX) + abs(dY)`. lines get a thin bright halo on one side, dark halo on the other. the over/under-development edge effect. the darkroom tell.
+
+lith tone: high-contrast S-curve + warm shift. crush blacks to ink, clip whites to cream, everything else is a wall of contrast.
+
+## The Art
+
+**man_ray_classic** — luminance solarization, `t = 0.6`, reversal_strength = 0.85, subtle mackie = 0.3, grain = 0.2. the image is metallic silver. the highlights are ghosts. the shadows are deep. B&W. the curve is a single threshold, elegant, surgical. the man ray look: the bell of a telephone, the solarized nude, the era between wars and dreams.
+
+**lee_miller_glow** — softer reversal, `t = 0.55`, strength = 0.6, mackie = 0.15, diffusion = 0.1. the highlights are not ghosts, they are memories. the silver is warm, the grain is fine, the image breathes like a held breath. it is softer than man ray. it is more human.
+
+**rgb_meltdown** — per-channel thresholds: `t_r=0.5`, `t_g=0.6`, `t_b=0.7`. neon false color emerges from the channel divergence. the image is a thermal map of a nightmare. cyan, magenta, gold. mackie lines trace the boundaries in acid. the surrealists would have murdered for this.
+
+**lith_burn** — high contrast + reversal + warm lith tone. `t=0.5`, strength=0.9, contrast=2.5, warmth=0.7. the image is a lithograph from a darkened room. the blacks are ink, the whites are bone, the midtones are on fire. grain is heavy, the paper is old.
+
+## File Tree
+
+```
+solarization/
+├── README.md
+├── repo_seed.txt
+├── context.manifest.json
+├── .gitignore
+├── index.html
+├── src/
+│ ├── js/
+│ │ ├── main.js
+│ │ ├── source.js
+│ │ └── color-maps.js
+│ └── shaders/
+│ ├── curves/
+│ │ ├── sabattier.glsl
+│ │ ├── per-channel.glsl
+│ │ └── lith.glsl
+│ ├── reverse.frag
+│ ├── mackie.frag
+│ └── post-process.frag
+└── docs/
+ ├── math-reference.md
+ └── visual-targets.md
+```
+
+## Engines (Tone Curves)
+
+- **sabattier** — the signature non-monotonic curve: rises then falls past `t`. `out = x` below `t`, reverses above. NOT plain invert.
+- **per-channel** — independent RGB reversal thresholds → wild false color.
+- **lith** — high contrast + warm lith tone + reversal.
+
+Plus mackie lines: sobel-detected boundaries get a thin bright/dark outline.
+
+## Pipeline
+
+1. **reverse.frag** — tone-reversal curve (LUT or function), optional per-channel.
+2. **mackie.frag** — add sobel edge outlines at tone boundaries.
+3. **post** — grain, contrast, tone.
+
+## Parameters
+
+- `threshold`: 0.0–1.0 (the reversal point)
+- `reversal_strength`: 0.0–1.0 (how far the reversal goes)
+- `channel_mode`: luminance | rgb | lith
+- `mackie_strength`: 0.0–1.0 (edge halo intensity)
+- `contrast`: 0.5–3.0
+- `grain`: 0.0–1.0
+
+## Palette
+
+Silver/metallic for mono; for rgb_meltdown let channels diverge into neon.
+- **mono_silver**: `#0a0a0a #808080 #c0c0c0 #ffffff`
+- **lith_warm**: `#1a1000 #4a3010 #d4a070 #fff8e0`
+- **rgb_meltdown**: diverges from source; channels shift to `#ff006e #00f0ff #ffbe0b`
+
+## Gotchas
+
+- the curve is non-monotonic — that's the entire effect. a plain invert is wrong.
+- Mackie lines (edge outlines) sell the darkroom origin.
+- per-channel mode = the trippy version. keep thresholds offset.
+
+## Ecosystem Hooks
+
+Darkroom sibling of `photogram`. Pairs with `cross_processing`, `damage_aesthetics`, `symbolist_style`. Finisher — consumes anything.
